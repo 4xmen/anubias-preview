@@ -78,6 +78,7 @@ class RemoteImage extends StatelessWidget {
           fit: fit,
           width: widthValue,
           height: heightValue,
+          hash: hash,
         );
 
         if (widthFactor != null || heightFactor != null) {
@@ -121,7 +122,6 @@ class RemoteImage extends StatelessWidget {
             ),
           ),
         );
-
 
         return Container(
           alignment: parseAlignmentVertical(props['align']),
@@ -172,12 +172,14 @@ class _RemoteImageContent extends StatefulWidget {
   final BoxFit? fit;
   final double? width;
   final double? height;
+  final String hash;
 
   const _RemoteImageContent({
     required this.url,
     required this.fit,
     required this.width,
     required this.height,
+    required this.hash,
   });
 
   @override
@@ -254,11 +256,37 @@ class _RemoteImageContentState extends State<_RemoteImageContent> {
   }
 
   Widget _buildPlaceholder() {
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: const Center(
-        child: Icon(Icons.image, color: Colors.grey, size: 150),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () {
+        selectMe(widget.hash);
+      },
+      // Triggered when the user right-clicks.
+      onSecondaryTapUp: (details) {
+        showContextMenu(
+          context: context,
+
+          // The exact mouse position.
+          position: details.globalPosition,
+
+          // Pass the component identity.
+          hash: widget.hash,
+
+          // Pass the common action handlers.
+          onProp: selectMe,
+          onDelete: deleteMe,
+          onDuplicate: duplicateMe,
+
+          // This will be null for Text/Icon/etc.
+          onSort: null,
+        );
+      },
+      child: SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: const Center(
+          child: Icon(Icons.image, color: Colors.grey, size: 150),
+        ),
       ),
     );
   }
