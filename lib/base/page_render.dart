@@ -302,6 +302,7 @@ class RemoteScaffold extends StatelessWidget {
     if (bodyChildren.isNotEmpty) {
       body = Column(
         children: [
+          ?hasSafeArea?Padding(padding: EdgeInsetsGeometry.only(top: 44)):null,
           ...bodyChildren.map(renderNode),
           // append drop area
           Center(

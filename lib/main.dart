@@ -23,6 +23,7 @@ const DEBUG_TIE_LIST = false;
 WebSocketChannel? OutChannelWs;
 bool isOnDropEvent = false;
 String resourceUrl = '';
+bool hasSafeArea = false;
 
 bool selectMe(String hash) {
   final message = {'type': 'select', 'hash': hash};
@@ -273,6 +274,7 @@ class _MyHomePageState extends State<MyHomePage> {
                     // handle full render
                     setState(() {
                       nodeStore.clear();
+                      hasSafeArea = data['safeArea'];
                       _scaffold = RemoteScaffold.fromJson(data);
                     });
                     // var x = LiveNode.fromJson(data['children']['visual'][2]);

@@ -19,11 +19,37 @@ class RemoteImage extends StatelessWidget {
   const RemoteImage({super.key, required this.hash});
 
   Widget _buildPlaceholder({
+    required BuildContext context,
     double? width,
     double? height,
     bool visible = true,
   }) {
-    return SizedBox(
+    return  GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          selectMe(hash);
+        },
+        // Triggered when the user right-clicks.
+        onSecondaryTapUp: (details) {
+          showContextMenu(
+            context: context,
+
+            // The exact mouse position.
+            position: details.globalPosition,
+
+            // Pass the component identity.
+            hash: hash,
+
+            // Pass the common action handlers.
+            onProp: selectMe,
+            onDelete: deleteMe,
+            onDuplicate: duplicateMe,
+
+            // This will be null for Text/Icon/etc.
+            onSort: null,
+          );
+        },
+        child:SizedBox(
       width: width,
       height: height,
       child: Center(
@@ -32,7 +58,9 @@ class RemoteImage extends StatelessWidget {
           child: Icon(Icons.image, color: Colors.grey, size: 150),
         ),
       ),
+      ),
     );
+
   }
 
   @override
@@ -67,6 +95,7 @@ class RemoteImage extends StatelessWidget {
 
         if (imageUrl == null || imageUrl.isEmpty) {
           return _buildPlaceholder(
+            context: context,
             width: widthValue,
             height: heightValue,
             visible: isVisible,

@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:gui/base/fake_statusbar.dart';
 import 'package:gui/base/image_render.dart';
 import 'package:gui/base/parsers.dart';
 import 'package:gui/editor/context_menu.dart';
@@ -242,7 +243,9 @@ class RemoteAppBar extends StatelessWidget implements PreferredSizeWidget {
   const RemoteAppBar({super.key, required this.hash});
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => Size.fromHeight(
+    hasSafeArea ? 44 + kToolbarHeight : kToolbarHeight,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -272,7 +275,8 @@ class RemoteAppBar extends StatelessWidget implements PreferredSizeWidget {
         //   return const SizedBox.shrink();
         // }
 
-        final bool showBack = props['back'] == true || props['back'] == 'true';
+        final bool showBack =
+            props['back'] == true || props['back'] == 'true';
 
         final String title = props['title']?.toString() ?? '';
 
@@ -288,17 +292,59 @@ class RemoteAppBar extends StatelessWidget implements PreferredSizeWidget {
             ? props['actions'] as List
             : const [];
 
+        // Build the actual AppBar.
+        final appBar = AppBar(
+          automaticallyImplyLeading: false,
+          title: Text(title),
+          backgroundColor: _parseBgColor(
+            backgroundColor,
+            isVisible,
+          ),
+          foregroundColor: foregroundColor,
+          leading: showBack
+              ? IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.arrow_back),
+          )
+              : null,
+          actions: [
+            for (final action in actions)
+              if (action is Map)
+                IconButton(
+                  onPressed: () {},
+                  icon: Icon(
+                    parseIcon(action['icon']?.toString() ?? ''),
+                  ),
+                  tooltip: nullableString(action['tooltip']),
+                ),
+          ],
+        );
+
+        // Build the complete SafeArea content.
+        final Widget content = hasSafeArea
+            ? Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const FakeStatusBar(
+              backgroundColor: Colors.black38,
+              contentColor: Colors.white,
+              height: 44,
+            ),
+            appBar,
+          ],
+        )
+            : appBar;
+
         return Listener(
           // Capture pointer events from the entire AppBar,
-          // including title, leading, actions, and empty areas.
-          behavior: HitTestBehavior.opaque,
+          // including the fake status bar, title, leading, actions,
+          // and empty areas.
+          behavior: HitTestBehavior.translucent,
 
           onPointerDown: (event) {
-            print("event: $event");
             // Check whether this was a right mouse button.
             if (event.kind == PointerDeviceKind.mouse &&
-                event.buttons == kSecondaryMouseButton) {
-
+                (event.buttons & kSecondaryMouseButton) != 0) {
               showContextMenu(
                 context: context,
                 position: event.position,
@@ -311,33 +357,14 @@ class RemoteAppBar extends StatelessWidget implements PreferredSizeWidget {
 
               return;
             }
+
+            // Select the component when the user clicks on it.
             selectMe(hash);
-
-
           },
 
-
-
-          child: AppBar(
-            automaticallyImplyLeading: false,
-            title: Text(title),
-            backgroundColor: _parseBgColor(backgroundColor, isVisible),
-            foregroundColor: foregroundColor,
-            leading: showBack
-                ? IconButton(
-                    onPressed: () {},
-                    icon: const Icon(Icons.arrow_back),
-                  )
-                : null,
-            actions: [
-              for (final action in actions)
-                if (action is Map)
-                  IconButton(
-                    onPressed: () {},
-                    icon: Icon(parseIcon(action['icon']?.toString() ?? '')),
-                    tooltip: nullableString(action['tooltip']),
-                  ),
-            ],
+          child: SizedBox(
+            width: double.infinity,
+            child: content,
           ),
         );
       },
@@ -347,7 +374,7 @@ class RemoteAppBar extends StatelessWidget implements PreferredSizeWidget {
   Color? _parseBgColor(Color? color, bool visible) {
     if (!visible) {
       return Colors.grey.withValues(alpha: .25);
-    }else{
+    } else {
       return color;
     }
   }
@@ -424,7 +451,6 @@ class RemoteIcon extends StatelessWidget {
   }
 }
 
-
 // ---------------------------------------------------------------
 // RemotePreloader Widget
 // ---------------------------------------------------------------
@@ -472,12 +498,8 @@ class RemotePreloader extends StatelessWidget {
           child: Opacity(
             opacity: isVisible ? 1.0 : .25,
             child: Container(
-              alignment: parseAlignmentVertical(
-                props['align']?.toString(),
-              ),
-              padding: parseEdgeInsets(
-                props['padding']?.toString(),
-              ),
+              alignment: parseAlignmentVertical(props['align']?.toString()),
+              padding: parseEdgeInsets(props['padding']?.toString()),
               child: SizedBox(
                 height: (props['height'] as num?)?.toDouble(),
                 width: (props['width'] as num?)?.toDouble(),
@@ -485,7 +507,7 @@ class RemotePreloader extends StatelessWidget {
                   valueColor: AlwaysStoppedAnimation<Color>(
                     parseColor(props['color']?.toString()) ?? Colors.blue,
                   ),
-                  strokeWidth:(props['stroke'] as num?)?.toDouble()
+                  strokeWidth: (props['stroke'] as num?)?.toDouble(),
                 ),
               ),
             ),
@@ -495,4 +517,3 @@ class RemotePreloader extends StatelessWidget {
     );
   }
 }
-
