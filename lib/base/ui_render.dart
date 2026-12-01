@@ -153,6 +153,8 @@ Widget renderNode(String hash) {
       return RemoteIcon(hash: hash);
     case 'preloader':
       return RemotePreloader(hash: hash);
+    case 'button':
+      return RemoteButton(hash: hash);
 
     // ...
     default:
@@ -508,6 +510,107 @@ class RemotePreloader extends StatelessWidget {
                     parseColor(props['color']?.toString()) ?? Colors.blue,
                   ),
                   strokeWidth: (props['stroke'] as num?)?.toDouble(),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+
+// ---------------------------------------------------------------
+// RemoteButton Widget
+// ---------------------------------------------------------------
+class RemoteButton extends StatelessWidget {
+  final String hash;
+
+  const RemoteButton({super.key, required this.hash});
+
+  @override
+  Widget build(BuildContext context) {
+    final node = nodeStore.get(hash);
+    if (node == null) return const SizedBox.shrink();
+
+    return ListenableBuilder(
+      listenable: node,
+      builder: (context, _) {
+        final props = node.props;
+
+        final bool isVisible =
+            props['visible'] != false && props['visible'] != 'false';
+
+        final bool noText =
+            props['noText'] == true || props['noText'] == 'true';
+
+        final bool noIcon =
+            props['noIcon'] == true || props['noIcon'] == 'true';
+
+
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            selectMe(hash);
+          },
+          onSecondaryTapUp: (details) {
+            showContextMenu(
+              context: context,
+              position: details.globalPosition,
+              hash: hash,
+              onProp: selectMe,
+              onDelete: deleteMe,
+              onDuplicate: duplicateMe,
+              onSort: null,
+            );
+          },
+          child: Opacity(
+            opacity: isVisible ? 1.0 : .25,
+            child: Container(
+              margin: parseEdgeInsets(props['margin']?.toString()),
+              width: parseDimension(props['width']?.toString(), context),
+              height: parseDimension(props['height']?.toString(), context, isWidth: false),
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: parseColor(props['color']?.toString()),
+                  foregroundColor: parseColor(props['textColor']?.toString()),
+                  padding: parseEdgeInsets(props['padding']?.toString()),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      double.tryParse(
+                        props['borderRadius']?.toString() ?? '',
+                      ) ??
+                          0,
+                    ),
+                  ),
+                ),
+                onPressed: () {
+                  selectMe(hash);
+                },
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (!noIcon)
+                      Icon(
+                        parseIcon(props['icon'].toString()),
+                        size: props['iconSize'],
+                        color: parseColor(props['color']?.toString()),
+                      ),
+                    if (!noIcon && !noText)
+                      const SizedBox(width: 8),
+                    if (!noText)
+                      Text(
+                        props['text']?.toString() ?? '',
+                        style: TextStyle(
+                          fontSize:
+                          (props['fontSize'] as num?)?.toDouble() ?? 15,
+                          color: parseColor(props['textColor']?.toString()),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),
