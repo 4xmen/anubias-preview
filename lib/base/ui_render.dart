@@ -155,6 +155,8 @@ Widget renderNode(String hash) {
       return RemotePreloader(hash: hash);
     case 'button':
       return RemoteButton(hash: hash);
+    case 'circle_button':
+      return RemoteCircleButton(hash: hash);
 
     // ...
     default:
@@ -611,6 +613,73 @@ class RemoteButton extends StatelessWidget {
                         ),
                       ),
                   ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+
+
+
+// ---------------------------------------------------------------
+// RemoteCircleButton Widget
+// ---------------------------------------------------------------
+class RemoteCircleButton extends StatelessWidget {
+  final String hash;
+
+  const RemoteCircleButton({super.key, required this.hash});
+
+  @override
+  Widget build(BuildContext context) {
+    final node = nodeStore.get(hash);
+    if (node == null) return const SizedBox.shrink();
+
+    return ListenableBuilder(
+      listenable: node,
+      builder: (context, _) {
+        final props = node.props;
+
+        final bool isVisible =
+            props['visible'] != false && props['visible'] != 'false';
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            selectMe(hash);
+          },
+          onSecondaryTapUp: (details) {
+            showContextMenu(
+              context: context,
+              position: details.globalPosition,
+              hash: hash,
+              onProp: selectMe,
+              onDelete: deleteMe,
+              onDuplicate: duplicateMe,
+              onSort: null,
+            );
+          },
+          child: Opacity(
+            opacity: isVisible ? 1.0 : .25,
+            child: Container(
+              margin: parseEdgeInsets(props['margin']?.toString()),
+              child: RawMaterialButton(
+                onPressed: () {
+                  selectMe(hash);
+                },
+                fillColor: parseColor(props['color']?.toString()),
+                shape: const CircleBorder(),
+                padding: parseEdgeInsets(props['padding']?.toString()),
+                constraints: const BoxConstraints(),
+                elevation: 0,
+                child: Icon(
+                  parseIcon(props['icon'].toString()),
+                  size: props['iconSize'],
+                  color: parseColor(props['iconColor']?.toString()),
                 ),
               ),
             ),
