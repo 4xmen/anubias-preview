@@ -324,3 +324,18 @@ Alignment? parseAlignmentVertical(String? value) {
       return null;
   }
 }
+
+
+double? parseDimension(String? value, BuildContext context, {bool isWidth = true}) {
+  if (value == null || value == 'null' || value.isEmpty) return null;
+
+  if (value.endsWith('%')) {
+    final size = isWidth
+        ? MediaQuery.sizeOf(context).width
+        : MediaQuery.sizeOf(context).height;
+
+    return size * (double.tryParse(value.replaceAll('%', '')) ?? 0) / 100;
+  }
+
+  return double.tryParse(value);
+}
