@@ -597,7 +597,7 @@ class RemoteButton extends StatelessWidget {
                       Icon(
                         parseIcon(props['icon'].toString()),
                         size: props['iconSize'],
-                        color: parseColor(props['color']?.toString()),
+                        color: parseColor(props['textColor']?.toString()),
                       ),
                     if (!noIcon && !noText)
                       const SizedBox(width: 8),
